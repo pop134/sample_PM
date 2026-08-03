@@ -33,6 +33,7 @@ TAGS_METADATA = [
     {"name": "auth", "description": "Registration, login and the current user."},
     {"name": "locations", "description": "Tracked geographic locations."},
     {"name": "weather", "description": "Current conditions, history and forecasts."},
+    {"name": "analytics", "description": "Trends, anomaly alerts and forecast accuracy."},
     {"name": "ingestion", "description": "Ingestion status and manual triggers."},
     {"name": "health", "description": "Liveness and readiness probes."},
 ]
