@@ -13,6 +13,8 @@ import {
 import type { Metric } from "@/api/types";
 import { Card } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { useTrends } from "@/hooks/useWeather";
 
 const METRIC_OPTIONS: { value: Metric; label: string }[] = [
@@ -37,7 +39,11 @@ const GRANULARITY_OPTIONS = [
 export function TrendChart({ locationId }: { locationId: number | null }) {
   const [metric, setMetric] = useState<Metric>("temperature");
   const [granularity, setGranularity] = useState("day");
-  const { data, isLoading, isError } = useTrends(locationId, metric, granularity);
+  const { data, isLoading, isError, error, refetch } = useTrends(
+    locationId,
+    metric,
+    granularity,
+  );
 
   const rows =
     data?.points.map((p) => ({
@@ -68,10 +74,10 @@ export function TrendChart({ locationId }: { locationId: number | null }) {
         </div>
       }
     >
-      {isLoading && <p style={{ color: "var(--text-muted)" }}>Loading chart…</p>}
-      {isError && <p style={{ color: "var(--critical)" }}>Failed to load trend data.</p>}
+      {isLoading && <Skeleton height={320} />}
+      {isError && <ErrorState error={error} onRetry={() => refetch()} />}
       {!isLoading && !isError && rows.length === 0 && (
-        <p style={{ color: "var(--text-muted)" }}>No data for this range yet.</p>
+        <EmptyState title="No data for this range yet" hint="Try a different metric or granularity." />
       )}
       {rows.length > 0 && (
         <div style={{ width: "100%", height: 320 }}>

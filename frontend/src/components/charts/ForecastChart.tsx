@@ -9,12 +9,14 @@ import {
 } from "recharts";
 
 import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { useForecast } from "@/hooks/useWeather";
 import { shortTime } from "@/lib/format";
 
-/** Upcoming precipitation forecast as a bar chart (WBS 1.4.4). */
+/** Upcoming precipitation forecast as a bar chart (WBS 1.4.4 / 1.5.3). */
 export function ForecastChart({ locationId }: { locationId: number | null }) {
-  const { data, isLoading, isError } = useForecast(locationId);
+  const { data, isLoading, isError, error, refetch } = useForecast(locationId);
 
   const rows =
     data?.slice(0, 24).map((f) => ({
@@ -24,10 +26,10 @@ export function ForecastChart({ locationId }: { locationId: number | null }) {
 
   return (
     <Card title="Forecast — precipitation (next 24h)">
-      {isLoading && <p style={{ color: "var(--text-muted)" }}>Loading forecast…</p>}
-      {isError && <p style={{ color: "var(--critical)" }}>Failed to load forecast.</p>}
+      {isLoading && <Skeleton height={260} />}
+      {isError && <ErrorState error={error} onRetry={() => refetch()} />}
       {!isLoading && !isError && rows.length === 0 && (
-        <p style={{ color: "var(--text-muted)" }}>No forecast available yet.</p>
+        <EmptyState title="No forecast available yet" hint="Forecasts arrive with the next ingestion cycle." />
       )}
       {rows.length > 0 && (
         <div style={{ width: "100%", height: 260 }}>

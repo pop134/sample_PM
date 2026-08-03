@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import { AppShell } from "@/components/layout/AppShell";
+import { ApiError } from "@/api/client";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 
@@ -8,8 +8,14 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
-      retry: 1,
       refetchOnWindowFocus: false,
+      // Don't retry auth/not-found errors; retry transient failures once.
+      retry: (failureCount, error) => {
+        if (error instanceof ApiError && (error.isAuth || error.isNotFound)) {
+          return false;
+        }
+        return failureCount < 1;
+      },
     },
   },
 });
@@ -18,9 +24,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <AppShell>
-          <DashboardPage />
-        </AppShell>
+        <DashboardPage />
       </ThemeProvider>
     </QueryClientProvider>
   );
