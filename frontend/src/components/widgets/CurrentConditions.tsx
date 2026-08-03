@@ -1,28 +1,42 @@
-import { StatCard } from "@/components/ui/StatCard";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { StatCard } from "@/components/ui/StatCard";
+import { SkeletonRows } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { useCurrent } from "@/hooks/useWeather";
 import { fmt, shortTime, temperature, windDirection } from "@/lib/format";
 
-/** Current-conditions summary widgets wired to the API (WBS 1.4.3). */
+/** Current-conditions widgets wired to the API with full state handling (1.4.3 / 1.5.3). */
 export function CurrentConditions({ locationId }: { locationId: number | null }) {
-  const { data, isLoading, isError } = useCurrent(locationId);
+  const { data, isLoading, isError, error, refetch } = useCurrent(locationId);
 
   if (locationId == null) {
-    return <Card>Select a location to see current conditions.</Card>;
+    return (
+      <Card>
+        <EmptyState icon="📍" title="No location selected" hint="Pick a location to begin." />
+      </Card>
+    );
   }
   if (isLoading) {
-    return <Card>Loading current conditions…</Card>;
+    return (
+      <Card title="Current conditions">
+        <SkeletonRows rows={2} />
+      </Card>
+    );
   }
   if (isError || !data) {
-    return <Card>Could not load current conditions.</Card>;
+    return (
+      <Card title="Current conditions">
+        <ErrorState error={error} onRetry={() => refetch()} />
+      </Card>
+    );
   }
 
   const obs = data.observation;
   if (!obs) {
     return (
       <Card title={data.location_name}>
-        No observations yet for this location.
+        <EmptyState title="No observations yet" hint="Data appears after the next ingestion cycle." />
       </Card>
     );
   }
@@ -55,11 +69,7 @@ export function CurrentConditions({ locationId }: { locationId: number | null })
           value={`${fmt(obs.wind_speed_ms)} m/s`}
           hint={windDirection(obs.wind_direction_deg)}
         />
-        <StatCard
-          label="Pressure"
-          icon="📊"
-          value={`${fmt(obs.pressure_hpa, 0)} hPa`}
-        />
+        <StatCard label="Pressure" icon="📊" value={`${fmt(obs.pressure_hpa, 0)} hPa`} />
       </div>
     </Card>
   );
