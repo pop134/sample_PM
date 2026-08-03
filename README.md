@@ -1,5 +1,7 @@
 # Weather Tracking & Analysis Dashboard
 
+[![CI](https://github.com/pop134/sample_PM/actions/workflows/ci.yml/badge.svg)](https://github.com/pop134/sample_PM/actions/workflows/ci.yml)
+
 A web application that ingests weather data from external providers, stores and
 analyses time-series history, and presents current conditions, trends and alerts
 through an interactive dashboard.
@@ -61,6 +63,36 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Testing & quality (WBS 1.7)
+
+```bash
+# Backend — 41 tests, ~93% coverage
+cd backend && pytest --cov && ruff check .
+
+# Frontend — unit/component tests + production build
+cd frontend && npm test && npm run build
+
+# Frontend — end-to-end (needs backend + browsers)
+cd frontend && npm run test:e2e
+```
+
+## CI/CD
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on
+every push and PR:
+
+1. **backend** — ruff lint + pytest with coverage
+2. **frontend** — typecheck, build and unit tests
+3. **docker** — builds both container images
+
+Tagged releases (`v*`) publish images to GHCR and run the deploy workflow
+([.github/workflows/deploy.yml](.github/workflows/deploy.yml)).
+
+## Monitoring
+
+Structured logging, Prometheus metrics at `/api/metrics`, and health probes.
+See [docs/monitoring.md](docs/monitoring.md).
 
 ## License
 

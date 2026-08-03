@@ -21,5 +21,11 @@
     }
   },
   "include": ["src"],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test",
+    "e2e"
+  ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
