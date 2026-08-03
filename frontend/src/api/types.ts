@@ -92,3 +92,41 @@ export type Metric =
   | "pressure"
   | "wind_speed"
   | "precipitation";
+
+export interface User {
+  id: number;
+  email: string;
+  role: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Token {
+  access_token: string;
+  token_type: string;
+}
+
+export type TemperatureUnit = "c" | "f";
+export type WindUnit = "ms" | "kmh" | "mph";
+export type Comparator = "gt" | "lt";
+
+export interface Preference {
+  temperature_unit: TemperatureUnit;
+  wind_unit: WindUnit;
+  updated_at: string | null;
+}
+
+export interface SavedLocation {
+  id: number;
+  location: Location;
+  created_at: string;
+}
+
+export interface AlertThreshold {
+  id: number;
+  metric: string;
+  comparator: Comparator;
+  value: number;
+  active: boolean;
+  created_at: string;
+}

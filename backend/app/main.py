@@ -34,6 +34,7 @@ TAGS_METADATA = [
     {"name": "locations", "description": "Tracked geographic locations."},
     {"name": "weather", "description": "Current conditions, history and forecasts."},
     {"name": "analytics", "description": "Trends, anomaly alerts and forecast accuracy."},
+    {"name": "preferences", "description": "Saved locations, units and alert thresholds."},
     {"name": "ingestion", "description": "Ingestion status and manual triggers."},
     {"name": "health", "description": "Liveness and readiness probes."},
 ]

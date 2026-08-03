@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { AuthControls } from "@/components/auth/AuthControls";
+import { Nav } from "@/components/layout/Nav";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 interface AppShellProps {
@@ -31,6 +33,7 @@ export function AppShell({ toolbar, children }: AppShellProps) {
           </span>
           <strong style={{ fontSize: "1.05rem" }}>Weather Dashboard</strong>
         </div>
+        <Nav />
         <div
           style={{
             marginLeft: "auto",
@@ -41,6 +44,7 @@ export function AppShell({ toolbar, children }: AppShellProps) {
           }}
         >
           {toolbar}
+          <AuthControls />
           <ThemeToggle />
         </div>
       </header>
