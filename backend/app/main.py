@@ -29,12 +29,31 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         shutdown_scheduler()
 
 
+TAGS_METADATA = [
+    {"name": "auth", "description": "Registration, login and the current user."},
+    {"name": "locations", "description": "Tracked geographic locations."},
+    {"name": "weather", "description": "Current conditions, history and forecasts."},
+    {"name": "ingestion", "description": "Ingestion status and manual triggers."},
+    {"name": "health", "description": "Liveness and readiness probes."},
+]
+
+
 def create_app() -> FastAPI:
     """Application factory."""
     app = FastAPI(
         title=settings.app_name,
         version=__version__,
         summary="Ingests, stores, analyses and serves weather time-series data.",
+        description=(
+            "REST API for the Weather Tracking & Analysis Dashboard.\n\n"
+            "- **Auth**: OAuth2 password flow issuing JWT bearer tokens.\n"
+            "- **Weather**: current conditions, paginated history and forecasts.\n"
+            "- **Ingestion**: scheduled polling of external providers.\n\n"
+            "Interactive docs at `/docs`; the raw contract at `/openapi.json`."
+        ),
+        contact={"name": "Weather Dashboard Team", "url": "https://github.com/pop134/sample_PM"},
+        license_info={"name": "MIT"},
+        openapi_tags=TAGS_METADATA,
         lifespan=lifespan,
     )
 

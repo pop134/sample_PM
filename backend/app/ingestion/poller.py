@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import SessionLocal
 from app.ingestion.normalize import normalize_reading
-from app.ingestion.store import store_readings
+from app.ingestion.store import store_forecasts, store_readings
 from app.models.location import Location
 from app.providers import get_provider
 from app.providers.base import ProviderError
@@ -39,8 +39,11 @@ async def poll_location(
     finally:
         await provider.aclose()
 
-    readings = [normalize_reading(r) for r in [current, *forecast]]
-    return store_readings(db, location.id, readings)
+    # Current conditions are actuals (observations); the forecast list feeds the
+    # separate forecasts table used for forecast-vs-actual analytics.
+    stored = store_readings(db, location.id, [normalize_reading(current)])
+    store_forecasts(db, location.id, [normalize_reading(r) for r in forecast])
+    return stored
 
 
 async def poll_all_locations(provider_name: str | None = None) -> int:
