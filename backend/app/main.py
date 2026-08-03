@@ -9,9 +9,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.api.middleware import RequestObservabilityMiddleware
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.db import SessionLocal, init_db
+from app.core.logging import configure_logging
 from app.ingestion.scheduler import shutdown_scheduler, start_scheduler
 from app.ingestion.seed import seed_locations
 
@@ -19,6 +21,7 @@ from app.ingestion.seed import seed_locations
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Initialise resources on startup and tear them down on shutdown."""
+    configure_logging()
     init_db()
     with SessionLocal() as db:
         seed_locations(db)
@@ -59,6 +62,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_middleware(RequestObservabilityMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
