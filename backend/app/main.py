@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,14 +11,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.router import api_router
 from app.core.config import settings
-from app.core.db import init_db
+from app.core.db import SessionLocal, init_db
+from app.ingestion.scheduler import shutdown_scheduler, start_scheduler
+from app.ingestion.seed import seed_locations
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Initialise resources on startup and tear them down on shutdown."""
     init_db()
-    yield
+    with SessionLocal() as db:
+        seed_locations(db)
+    start_scheduler()
+    try:
+        yield
+    finally:
+        shutdown_scheduler()
 
 
 def create_app() -> FastAPI:

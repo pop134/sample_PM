@@ -1,5 +1,10 @@
 """ORM models package.
 
-Requirement PRs (WBS 1.1+) add model modules here and import them so that
-``Base.metadata`` is populated before ``init_db`` runs.
+Importing the model modules here registers them on ``Base.metadata`` so that
+``init_db`` can create every table. Requirement PRs append their models.
 """
+
+from app.models.location import Location
+from app.models.observation import Observation
+
+__all__ = ["Location", "Observation"]

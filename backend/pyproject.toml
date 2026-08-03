@@ -39,6 +39,9 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+# B008: FastAPI idiomatically uses Depends()/Query() in argument defaults.
+# UP037: SQLAlchemy 2.0 relationships use quoted forward references.
+ignore = ["B008", "UP037"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
